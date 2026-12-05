@@ -1,43 +1,57 @@
-# Olist E-commerce Analysis (SQL + Power BI)
+# Olist E-commerce Analysis
 
-Analysis of the [Brazilian E-commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (~100k orders, 2016–2018) using **SQL Server** for analysis and **Power BI** for the dashboard.
+Mình phân tích dữ liệu thương mại điện tử của Olist (Brazil) để hiểu doanh thu, hành vi khách hàng và chất lượng giao hàng. Quy trình gồm viết 16 bài SQL trên SQL Server, rút ra nhận xét cho từng bài, rồi dựng dashboard Power BI.
 
-![Dashboard](images/dashboard.png)
+**Công cụ:** SQL Server (CTE, JOIN, CASE WHEN, DATEDIFF), Power BI (DAX: CALCULATE, SUMX, DISTINCTCOUNT, DIVIDE, ALLEXCEPT)
 
-## Business questions
-| File | Questions |
+**Dữ liệu:** [Kaggle — Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (khoảng 100.000 đơn hàng, 2016–2018). Các chỉ số chỉ tính đơn có trạng thái `delivered`.
+
+## Câu hỏi nghiệp vụ
+
+Doanh thu của Olist đến từ đâu, khách có quay lại mua không, và giao hàng có đủ nhanh để giữ chân khách?
+
+## Chỉ số chính
+
+| Chỉ số | Giá trị |
 |---|---|
-| `sql/01_olist_basics.sql` | Orders by status, payment types, delivered orders and unique customers, total GMV, monthly GMV |
-| `sql/02_olist_revenue.sql` | Top 10 states by revenue and AOV, review coverage, top 10 categories, orders by value band and by number of items |
-| `sql/03_olist_customers_delivery.sql` | Repeat-customer rate, repeat vs one-time customer value, delivery time and late-delivery rate |
+| Số đơn delivered | 96.478 |
+| GMV (tiền hàng + phí ship) | 15,42 triệu BRL |
+| AOV (giá trị trung bình mỗi đơn) | 159,83 BRL |
+| Thời gian giao trung bình | ~12,5 ngày |
+| Tỷ lệ giao trễ so với ngày dự kiến | 8,1% |
 
-## Key metrics (delivered orders)
-| Metric | Value |
+## Insight
+
+- **Khách rất ít quay lại:** chỉ khoảng **3%** khách (2.801 / 93.358) mua từ 2 đơn trở lên, đa số chỉ mua 1 lần.
+- **Khách quay lại đáng giá hơn:** AOV của họ thấp hơn (~146 so với ~161 BRL), nhưng tổng chi tiêu mỗi khách khoảng **309 BRL**, gần gấp đôi khách mua 1 lần.
+- **Doanh thu tập trung ở SP:** São Paulo dẫn đầu với ~5,77 triệu BRL, gấp khoảng 2,8 lần RJ (~2,06 triệu BRL), nhưng AOV lại thấp nhất trong top 10 (~142 BRL).
+- **Danh mục dẫn đầu:** health_beauty có doanh thu cao nhất (~1,41 triệu BRL), tiếp theo là watches_gifts và bed_bath_table.
+- **Đơn nhiều món có giá trị cao hơn:** đơn 3+ món có AOV cao nhất (~371 BRL) nhưng chỉ có 2.243 đơn, trong khi phần lớn là đơn 1 món (86.843 đơn, AOV ~150 BRL).
+- **Giao hàng còn chậm:** trung bình ~12,5 ngày, 8,1% đơn giao trễ. Các bang vùng đông bắc như AL, MA, PI có tỷ lệ giao trễ cao nhất.
+- **Tăng trưởng mạnh:** GMV theo tháng tăng đều trong năm 2017, đạt đỉnh tháng 11/2017 (Black Friday), rồi giữ quanh mức 1 triệu BRL/tháng trong năm 2018.
+
+## Đề xuất
+
+- Có ưu đãi cho lần mua tiếp theo và chăm sóc sau bán để tăng tỷ lệ khách quay lại.
+- Khuyến khích mua nhiều món (combo, miễn phí ship khi đủ ngưỡng) để tăng AOV.
+- Cải thiện vận chuyển cho các bang đông bắc (AL, MA, PI) để giảm giao trễ.
+
+## Dashboard
+
+![Olist Dashboard](images/dashboard.png)
+
+Dashboard một trang: 4 chỉ số (số đơn, GMV, AOV, tỷ lệ giao trễ), biểu đồ tỷ lệ giao trễ theo bang, GMV theo bang, GMV theo tháng, donut tỷ lệ khách quay lại, cùng bộ lọc theo năm.
+
+## Cấu trúc project
+
+| File | Nội dung |
 |---|---|
-| Orders | 96,478 |
-| GMV (price + freight) | 15.42M BRL |
-| AOV | 159.83 BRL |
-| Late delivery rate | 8.1% |
-| Average delivery time | 12.5 days |
+| `sql/01_olist_basics.sql` | Số đơn theo trạng thái, hình thức thanh toán, số đơn và số khách delivered, tổng GMV, GMV theo tháng |
+| `sql/02_olist_revenue.sql` | Top 10 bang theo doanh thu và AOV, tỷ lệ đơn có review, top 10 danh mục, nhóm đơn theo giá trị và theo số món |
+| `sql/03_olist_customers_delivery.sql` | Tỷ lệ khách quay lại, so sánh khách quay lại với khách mua 1 lần, thời gian giao và tỷ lệ giao trễ |
+| `dashboard/olist_model.pbix` | Dashboard Power BI |
+| `images/dashboard.png` | Ảnh dashboard |
 
-## Key insights
-1. **Very low retention:** only ~3% of customers (2,801 / 93,358) bought 2+ times; most customers buy once.
-2. **Repeat customers are worth more:** their AOV is lower (~146 vs ~161 BRL), but each spends ~309 BRL in total, almost **2x** a one-time customer, so retention programs (next-order vouchers, after-sales care) can lift revenue.
-3. **Revenue is concentrated in SP:** São Paulo leads with ~5.77M BRL, about 2.8x RJ (~2.06M BRL), yet has the lowest AOV in the top 10 (~142 BRL).
-4. **Top category:** health_beauty generates the most revenue (~1.41M BRL), followed by watches_gifts and bed_bath_table.
-5. **Bigger baskets, bigger orders:** orders with 3+ items have the highest AOV (~371 BRL) but only 2,243 orders, while most orders contain a single item (86,843 orders, AOV ~150 BRL).
-6. **Delivery is slow:** average delivery takes ~12.5 days; 8.1% of orders arrive after the estimated date, with the highest late rates in AL, MA and PI (northeast states).
-7. **Strong growth:** monthly GMV grew steadily through 2017, peaking in Nov 2017 (Black Friday), then stayed around 1M BRL/month in 2018.
+## Tác giả
 
-## Recommendations
-- Launch retention offers for first-time buyers to raise the 3% repeat rate.
-- Encourage multi-item baskets (bundles, free-shipping thresholds) to raise AOV.
-- Improve logistics for northeast states (AL, MA, PI) to reduce late deliveries.
-
-## Tools
-SQL Server (CTE, JOIN, CASE WHEN, DATEDIFF) · Power BI (DAX: CALCULATE, SUMX, DISTINCTCOUNT, DIVIDE, ALLEXCEPT)
-
-## Files
-- `sql/*.sql`: SQL analysis scripts with comments and insights
-- `dashboard/olist_model.pbix`: Power BI dashboard
-- `images/dashboard.png`: dashboard screenshot
+Nguyễn Thị Tường Vi — [GitHub](https://github.com/nguyenthituongvi-1596)
